@@ -122,7 +122,7 @@ function backupDirectory() {
   return path.join(needEnv('LOCALAPPDATA'), 'youku-4k-repair', 'backups');
 }
 
-function playerTarget(appData) {
+function playerTarget(appData = path.join(needEnv('APPDATA'), 'youku-app')) {
   const declared = new Set();
   for (const profile of ['v2', '']) {
     const layouts = path.join(appData, 'layout_caches', profile, 'playerPage');
@@ -145,7 +145,7 @@ function playerTarget(appData) {
 }
 
 function targetPath(spec, installDir) {
-  if (spec === player) return playerTarget(path.join(needEnv('APPDATA'), 'youku-app'));
+  if (spec === player) return playerTarget();
   if (!installDir || !path.isAbsolute(installDir)) throw new Error('请使用包含 YOUKU.exe 的绝对安装目录。');
   if (!fs.existsSync(path.join(installDir, 'YOUKU.exe'))) throw new Error('该目录里没有 YOUKU.exe。');
   return path.join(installDir, 'resources', 'app', 'app', 'main', 'dist', spec.file);
@@ -287,3 +287,4 @@ if (require.main === module) {
 }
 
 module.exports = { patchPlayer, patchMaintenance, playerTarget, change, player, maintenance };
+

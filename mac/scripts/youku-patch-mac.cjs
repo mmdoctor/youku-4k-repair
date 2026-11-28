@@ -265,8 +265,8 @@ function playerCandidates(appData) {
   return [...declared].map(s => JSON.parse(s));
 }
 
-function playerTarget() {
-  const found = playerCandidates(appDataDir());
+function playerTarget(appData = appDataDir()) {
+  const found = playerCandidates(appData);
   const files = [...new Set(found.map(x => x.file))];
   if (files.length > 1) throw new Error('发现多个播放页指向不同播放器。请先用 probe 核对正在加载的脚本。');
   const [target] = files;
@@ -402,8 +402,9 @@ function replaceAtomically(target, currentHash, bytes) {
   if (digest(fs.readFileSync(target)) !== digest(bytes)) throw new Error('写入后的 SHA-256 验证失败。');
 }
 
-function change(spec, target, restore) {
+function change(spec, target, restore, allowStale = true) {
   const { current, original, patched, isPatched, stale } = inspectTarget(spec, target);
+  if (stale && !allowStale) throw new Error('检测到无法核对的旧补丁，请先手动检查。');
   if (!stale && restore !== isPatched) return '已是所需状态';
   const bytes = restore ? original : patched;
   if (!restore) {
@@ -639,4 +640,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { patchPlayer, patchMaintenance, selectAdaptive4k, localAdaptive4k, selfCheck, cli };
+module.exports = { patchPlayer, patchMaintenance, selectAdaptive4k, localAdaptive4k, selfCheck, cli, appDataDir, playerTarget, change, player };
+
